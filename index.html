@@ -2255,6 +2255,11 @@
     var screens = ["screen-home", "screen-play", "screen-account", "screen-friends", "screen-character", "screen-settings", "screen-local-setup", "screen-lobby", "screen-game", "screen-results"];
     function show(id) { if (!BANK_LOADED && (id === "screen-play" || id === "screen-local-setup" || id === "screen-lobby" || id === "screen-game")) { toast("الأسئلة لسه بتتحمّل… ثواني وتجهز ⏳"); return; } screens.forEach(function (s) { $(s).classList.toggle("active", s === id); }); window.scrollTo(0, 0); if (typeof updateChatFab === "function") updateChatFab(); }
     var toastTimer = null;
+    /* ================= عدّاد اللعب (Abacus) — الدوال دي هنا في السكربت الأول لأن startLocal
+       وstartMillionaire وhostStartGame بينادوا countPlayStart من هنا (نسخة لوحة المالك في السكربت التاني) ================= */
+    var STATS_API = "https://abacus.jasoncameron.dev", STATS_NS = "shaghelmokhak-game";
+    function statHit(key) { try { fetch(STATS_API + "/hit/" + STATS_NS + "/" + key).catch(function () {}); } catch (e) {} }
+    function countPlayStart() { statHit("matches"); }
     function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200); }
     function copyText(text, okMsg) {
       function done() { toast(okMsg || "اتنسخ ✓"); }
