@@ -4582,7 +4582,7 @@
         var kb = (kingId && pl.id === kingId) ? ' <span class="kalak-badge">👑 ملك الكَلَك</span>' : "";
         var fb = (fastId && pl.id === fastId) ? ' <span class="fast-badge">⚡ أسرع إجابة صحيحة — ' + arNum(Math.round(fastMs / 100) / 10) + " ثانية</span>" : "";
         var frb = "";
-        if (typeof O !== "undefined" && O && !O.isDisplay && pl.id !== myId && String(pl.id).indexOf("display-") !== 0) {
+        if (typeof O !== "undefined" && O && !O.isDisplay && pl.id !== myId && !pl.isBot && !pl.bot && String(pl.id).indexOf("display-") !== 0) {
           if (isFriend(pl.id)) frb = ' <span class="tag">صديق ✓</span>';
           else if (!isPendingOut(pl.id)) frb = ' <button type="button" class="kick-btn" style="border-color:var(--teal);background:var(--card)" data-friend="' + esc(pl.id) + '" data-fname="' + esc(pl.name) + '" title="إضافة صديق — بيوصله طلب يقبله">➕ صديق</button>';
         }
@@ -5611,6 +5611,7 @@
         O.stateTimer = setInterval(broadcastState, 3000);
         startPingTimer();
         if (O.isPublic) startAnnouncer();
+        startBotsLobby(); /* 🤖 الأوض العامة بتتملي بوتات وهمية وهي في اللوبي */
       }, function (msg) { $("lobby-status").textContent = msg; $("lobby-status").classList.add("err"); setOnlineStatus(msg, true); });
     }
     function joinRoom(code, hintBroker, fromMM) {
@@ -5757,6 +5758,7 @@
           O.stateTimer = setInterval(broadcastState, 3000);
           startPingTimer();
           if (O.isPublic) startAnnouncer();
+          startBotsLobby(); /* 🤖 بعد رجوع الاتصال البوتات بتكمل تملّي الأوضة العامة */
           toast("رجع الاتصال ✓");
           updateConnUI();
         }, function (msg) { if (!O) return; $("lobby-status").textContent = msg; $("lobby-status").classList.add("err"); updateConnUI(); });
@@ -5780,7 +5782,7 @@
         var tb = (pl.team === 0 || pl.team === 1) ? '<span class="team-badge ' + (pl.team === 0 ? "team-a" : "team-b") + '">' + (pl.team === 0 ? "أحمر" : "أزرق") + "</span>" : "";
         var kb = (O.isHost && pl.id !== O.myId) ? '<button type="button" class="kick-btn" data-kick="' + esc(pl.id) + '" title="طرد اللاعب من الأوضة">طرد ✕</button>' : "";
         var social = "";
-        if (pl.id !== O.myId && !O.isDisplay) {
+        if (pl.id !== O.myId && !O.isDisplay && !pl.isBot && !pl.bot) {
           if (isFriend(pl.id)) social += '<span class="tag">صديق ✓</span>';
           else if (isPendingOut(pl.id)) social += '<span class="tag">اتطلبت ⏳</span>';
           else social += '<button type="button" class="kick-btn" style="border-color:var(--teal);background:var(--card)" data-friend="' + esc(pl.id) + '" data-fname="' + esc(pl.name) + '" title="إضافة صديق — بيوصله طلب صداقة يقبله">➕ صديق</button>';
@@ -5788,7 +5790,8 @@
           social += '<button type="button" class="kick-btn report-btn" data-report-player="' + esc(pl.id) + '" title="إبلاغ المالك عن سلوك اللاعب ده">إبلاغ ⚠️</button>';
         }
         var offTag = on ? "" : '<span class="off-tag">فاصل 📴</span>';
-        return "<li" + (on ? "" : ' class="is-off"') + "><span class=\"dot " + (on ? "on" : "off") + "\" title=\"" + (on ? "متصل" : "غير متصل") + "\"></span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === O.myId ? " (أنت)" : "") + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small></span>" + tb + (pl.id === hostId ? '<span class="tag">المضيف</span>' : "") + offTag + kb + social + "</li>";
+        var botTag = (pl.isBot || pl.bot) ? '<span class="tag">بوت 🤖</span>' : "";
+        return "<li" + (on ? "" : ' class="is-off"') + "><span class=\"dot " + (on ? "on" : "off") + "\" title=\"" + (on ? "متصل" : "غير متصل") + "\"></span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === O.myId ? " (أنت)" : "") + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small></span>" + tb + (pl.id === hostId ? '<span class="tag">المضيف</span>' : "") + botTag + offTag + kb + social + "</li>";
       }).join("");
       renderInviteCard();
       $("slots-text").textContent = "في الأوضة " + arNum(O.players.length) + " من " + arNum(MAX_PLAYERS) + " لاعبين" + (O.players.length < 2 ? " — محتاجين لاعب كمان على الأقل عشان نبدأ" : "");
@@ -5870,7 +5873,7 @@
         chooserId: O.chooserId || null, chooserName: O.chooserName || "", chooserReason: O.chooserReason || "",
         answeredIds: (function () { if (O.phase === "bet") return Object.keys(O.bets || {}); if (O.phase === "question" || O.phase === "pick" || O.phase === "vote" || O.phase === "catchoose") return Object.keys(O.answers || {}); if (O.phase === "fake") return Object.keys(O.fakes || {}); if (O.phase === "number") return Object.keys(O.guesses || {}); return []; })(),
         series: O.phase === "finished" && O.series ? { matchNo: O.series.matchNo, done: !!O.series.done, rows: seriesStandings(O.series) } : null,
-        players: O.players.map(function (pl) { return { id: pl.id, name: pl.name, avatar: normalizeAvatar(pl.avatar), score: pl.score, combo: pl.combo || 0, eliminated: !!pl.eliminated, elimWarned: !!pl.elimWarned, shield: !!pl.shield, luckCount: pl.luckCount || 0, betAmt: pl.betAmt || 0, betSettled: !!pl.betSettled, team: (pl.team === 0 || pl.team === 1) ? pl.team : null, stats: pl.stats, online: pl.id === O.myId ? true : (pl.lastSeen ? (Date.now() - pl.lastSeen < 12000) : true) }; }),
+        players: O.players.map(function (pl) { return { id: pl.id, name: pl.name, bot: !!pl.isBot, avatar: normalizeAvatar(pl.avatar), score: pl.score, combo: pl.combo || 0, eliminated: !!pl.eliminated, elimWarned: !!pl.elimWarned, shield: !!pl.shield, luckCount: pl.luckCount || 0, betAmt: pl.betAmt || 0, betSettled: !!pl.betSettled, team: (pl.team === 0 || pl.team === 1) ? pl.team : null, stats: pl.stats, online: pl.id === O.myId ? true : (pl.lastSeen ? (Date.now() - pl.lastSeen < 12000) : true) }; }),
         predictions: O.predictions || {},
         predWinners: O.phase === "finished" ? (O.predWinners || []) : null,
         duel: (O.duel && O.phase && O.phase.indexOf("duel") === 0) ? { challenger: O.duel.challenger, opponent: O.duel.opponent || null, targets: O.duel.targets || [], result: O.duel.result || null } : null,
@@ -5948,7 +5951,7 @@
         /* فصل ورجع بهوية جديدة (متصفح تاني أو ذاكرة اتمسحت)؟ لو اسمه مطابق للاعب واحد موجود بس،
            يرجع لمقعد اللاعب ده بنقاطه بدل ما يدخل لاعب جديد مكرر من الصفر */
         var nameKey = String(msg.name || "").trim().toLowerCase();
-        var sameName = nameKey ? O.players.filter(function (pl) { return pl.id !== O.myId && String(pl.name || "").trim().toLowerCase() === nameKey; }) : [];
+        var sameName = nameKey ? O.players.filter(function (pl) { return pl.id !== O.myId && !pl.isBot && String(pl.name || "").trim().toLowerCase() === nameKey; }) : [];
         var reclaimed = false;
         if (sameName.length === 1) {
           var oldPl = sameName[0], oldId = oldPl.id;
@@ -6024,6 +6027,135 @@
       renderLobbyPlayers(); broadcastState();
       maybeAdvance();
     }
+    /* ==================== 🤖 بوتات الأوض العامة: لاعبون وهميون بيتلعب بيهم على جهاز المضيف بس، ومتعلّمين
+       بوضوح بسابقة «🤖» في الاسم — بيملوا الأوضة العامة وهي في اللوبي ويلعبوا الماتش كله، عشان اللي
+       يدخل من «العب مع أي حد» ميلاقيش مكان فاضي ويمشي. البوتات مش لاعبين حقيقيين: مبيبعتوش أي رسايل
+       شات، ومبيتكتب لهم XP ولا ترتيب ولا مواجهات — وجودهم جوه حالة أوضة المضيف بس وبيتشالوا بطرد المضيف
+       العادي زي أي لاعب ==================== */
+    var BOT_NAMES = ["سارة", "كريم", "نور", "عمر", "مريم", "يوسف", "هنا", "علي", "ريم", "حسن", "دينا", "طارق", "ليلى", "آدم"];
+    var BOT_TARGET = 5; /* البوتات بتكمّل الأوضة العامة لحد ٥ لاعبين وبعدين توقف */
+    var BOT_LOBBY_TIMER = null, BOT_LOBBY_CODE = null;
+    function botsInRoom() { return O ? O.players.filter(function (pl) { return pl.isBot; }) : []; }
+    function botById(id) { return O ? O.players.filter(function (x) { return x.id === id; })[0] : null; }
+    function startBotsLobby() {
+      stopBotsLobby();
+      if (!O || !O.isHost || !O.isPublic || O.phase !== "lobby") return;
+      BOT_LOBBY_CODE = O.code;
+      BOT_LOBBY_TIMER = setTimeout(botLobbyTick, 2000 + Math.random() * 2500); /* أول بوت بييجي بسرعة عشان الأوضة متبانش فاضية */
+    }
+    function stopBotsLobby() { if (BOT_LOBBY_TIMER) { clearTimeout(BOT_LOBBY_TIMER); BOT_LOBBY_TIMER = null; } BOT_LOBBY_CODE = null; }
+    function botLobbyTick() {
+      BOT_LOBBY_TIMER = null;
+      if (!O || !O.isHost || !O.isPublic || O.phase !== "lobby" || O.code !== BOT_LOBBY_CODE) return;
+      if (O.players.length < BOT_TARGET && O.players.length < MAX_PLAYERS) addBotToRoom();
+      if (O && O.isHost && O.isPublic && O.phase === "lobby" && O.players.length < BOT_TARGET) BOT_LOBBY_TIMER = setTimeout(botLobbyTick, 8000 + Math.random() * 7000); /* بوت جديد كل ٨–١٥ ثانية */
+    }
+    function addBotToRoom() {
+      if (!O || O.phase !== "lobby") return;
+      var used = {};
+      O.players.forEach(function (pl) { used[pl.name] = 1; });
+      var free = BOT_NAMES.filter(function (n) { return !used["🤖 " + n]; });
+      if (!free.length) return;
+      /* مهارة كل بوت ثابتة له طول الماتش: بيجاوب صح ٤٨٪–٦٢٪ من الأسئلة — قريبة من botAcc المحلي ومتفاوتة بين البوتات */
+      var bot = { id: "bot" + uid() + uid(), name: "🤖 " + free[Math.floor(Math.random() * free.length)], avatar: randomCharConfig(), score: 0, combo: 0, team: null, eliminated: false, elimWarned: false, stats: newStats(), isBot: true, botSkill: 0.48 + Math.random() * 0.14 };
+      O.players.push(bot);
+      toast("انضم " + bot.name + " للأوضة");
+      renderLobbyPlayers(); broadcastState();
+    }
+    /* تأخير رد البوت: عشوائي في مدى، وبيتقص لو المرحلة هتخلص قبل كده عشان البوت يلحق يجاوب — والتنفيذ
+       بيتلغي لو الأوضة اتغيرت أو المرحلة أو السؤال اتبدلوا في النص (طرد، سؤال جديد، قفل الأوضة…) */
+    function botDelay(fn, minMs, maxMs) {
+      var d = minMs + Math.random() * (maxMs - minMs);
+      if (O && O.deadline) { var left = O.deadline - Date.now() - 500; if (left < d) d = Math.max(400, left); }
+      var code = O ? O.code : null, qi = O ? O.qIndex : -1, ph = O ? O.phase : "";
+      setTimeout(function () {
+        if (!O || !O.isHost || O.code !== code || O.qIndex !== qi || O.phase !== ph) return;
+        fn();
+      }, d);
+    }
+    function botWrongIdx(q) { var w = []; (q.options || []).forEach(function (_, i) { if (i !== q.correct) w.push(i); }); return w.length ? w[Math.floor(Math.random() * w.length)] : q.correct; }
+    function botAnswerQuestion(pid) {
+      var pl = botById(pid); if (!pl || pl.eliminated || O.phase !== "question" || O.answers.hasOwnProperty(pid)) return;
+      var q = O.questions[O.qIndex]; if (!q) return;
+      hostOnAnswer({ id: pid, qIndex: O.qIndex, choice: Math.random() < (pl.botSkill || 0.55) ? q.correct : botWrongIdx(q) });
+    }
+    function botSubmitFake(pid) {
+      var pl = botById(pid); if (!pl || O.phase !== "fake" || O.fakes.hasOwnProperty(pid)) return;
+      var q = O.questions[O.qIndex]; if (!q || !q.pool || !q.pool.length) return;
+      /* كدبة البوت من اختيارات السؤال الغلط الجاهزة (q.pool) — نفس أسلوب البوت المحلي بالظبط */
+      hostOnFake({ id: pid, qIndex: O.qIndex, text: q.pool[Math.floor(Math.random() * q.pool.length)] });
+    }
+    function botPickOption(pid) {
+      var pl = botById(pid); if (!pl || pl.eliminated || O.phase !== "pick" || O.answers.hasOwnProperty(pid)) return;
+      if (!O.pickOptions || !O.pickOptions.length) return;
+      var choices = O.pickOptions.map(function (o, i) { return i; }).filter(function (i) { return O.pickOptions[i].owner !== pid; }); /* ممنوع يختار كدبته هو */
+      if (!choices.length) return;
+      var idx = Math.random() < (pl.botSkill || 0.55) ? O.correctIdx : choices[Math.floor(Math.random() * choices.length)];
+      if (idx < 0 || !O.pickOptions[idx] || O.pickOptions[idx].owner === pid) idx = choices[0];
+      hostOnAnswer({ id: pid, qIndex: O.qIndex, choice: idx });
+    }
+    function botGuessNumber(pid) {
+      var pl = botById(pid); if (!pl || O.phase !== "number" || O.guesses.hasOwnProperty(pid)) return;
+      var q = O.questions[O.qIndex]; if (!q || typeof q.answer !== "number") return;
+      var a = q.answer, v;
+      if (a === 0) v = Math.floor(Math.random() * 11); /* ±٣٠٪ من صفر هي صفر — نخليه تخمين صغير عشوائي */
+      else { var f = 0.7 + Math.random() * 0.6; v = a * f; v = Math.abs(a) >= 20 ? Math.round(v) : Math.round(v * 10) / 10; } /* تخمين في مدى ±٣٠٪ من الصح */
+      hostOnGuess({ id: pid, qIndex: O.qIndex, value: v });
+    }
+    function botAnswerDuel(pid) {
+      var pl = botById(pid); if (!pl || !O.duel || !O.duel.q || O.duel.answers[pid]) return;
+      var dq = O.duel.q;
+      hostOnAnswer({ id: pid, qIndex: O.qIndex, choice: Math.random() < (pl.botSkill || 0.55) ? dq.correct : botWrongIdx(dq) });
+    }
+    /* 📅 جدولة ردود البوتات على المرحلة الحالية — بتتنادى من hostSetPhase بعد كل تغيير مرحلة عند المضيف،
+       وكل رد بيعدي على نفس دوال استقبال المضيف (hostOnAnswer/Fake/Guess) كأنه جاي من ضيف حقيقي */
+    function scheduleBots() {
+      if (!O || !O.isHost) return;
+      var bots = botsInRoom();
+      if (!bots.length) return;
+      var phase = O.phase;
+      if (phase === "question") {
+        bots.forEach(function (pl) { if (pl.eliminated || O.answers.hasOwnProperty(pl.id)) return; botDelay(function () { botAnswerQuestion(pl.id); }, 1500, 6000); });
+      } else if (phase === "fake") {
+        bots.forEach(function (pl) { if (O.fakes.hasOwnProperty(pl.id)) return; botDelay(function () { botSubmitFake(pl.id); }, 1200, 4200); });
+      } else if (phase === "pick") {
+        bots.forEach(function (pl) { if (pl.eliminated || O.answers.hasOwnProperty(pl.id)) return; botDelay(function () { botPickOption(pl.id); }, 1300, 4300); });
+      } else if (phase === "number") {
+        bots.forEach(function (pl) { if (O.guesses.hasOwnProperty(pl.id)) return; botDelay(function () { botGuessNumber(pl.id); }, 1500, 5000); });
+      } else if (phase === "vote") {
+        bots.forEach(function (pl) { if (pl.eliminated || O.answers.hasOwnProperty(pl.id)) return; botDelay(function () { var b = botById(pl.id); if (b && O.phase === "vote" && (O.voteCats || []).length) hostOnAnswer({ id: b.id, choice: Math.floor(Math.random() * O.voteCats.length) }); }, 1200, 3700); });
+      } else if (phase === "catchoose") {
+        var chB = botById(O.chooserId);
+        if (chB) botDelay(function () { var b = botById(chB.id); if (b && O.phase === "catchoose" && O.chooserId === b.id && (O.voteCats || []).length) hostOnAnswer({ id: b.id, choice: Math.floor(Math.random() * O.voteCats.length) }); }, 1500, 4000);
+      } else if (phase === "bet") {
+        bots.forEach(function (pl) { if (pl.eliminated || (O.bets && O.bets.hasOwnProperty(pl.id))) return; botDelay(function () { var b = botById(pl.id); if (b && O.phase === "bet") hostOnAnswer({ id: b.id, qIndex: O.qIndex, choice: Math.floor(Math.random() * BET_PCTS.length) }); }, 1500, 4500); });
+      } else if (phase === "luck") {
+        if (O.luckCurrent && O.luckCurrent.stage === "pick") {
+          var ownB = botById(O.luckCurrent.ownerId);
+          if (ownB) botDelay(function () { var b = botById(ownB.id); if (b && O.phase === "luck" && O.luckCurrent && O.luckCurrent.stage === "pick" && O.luckCurrent.ownerId === b.id && (O.luckCurrent.targets || []).length) hostOnAnswer({ id: b.id, qIndex: O.qIndex, choice: Math.floor(Math.random() * O.luckCurrent.targets.length) }); }, 1500, 3500);
+        }
+      } else if (phase === "duelpick") {
+        if (O.duel) { var chD = botById(O.duel.challenger); if (chD) botDelay(function () { var b = botById(chD.id); if (b && O.phase === "duelpick" && O.duel && !O.duel.opponent && (O.duel.targets || []).length) hostOnAnswer({ id: b.id, choice: Math.floor(Math.random() * O.duel.targets.length) }); }, 1500, 4000); }
+      } else if (phase === "duelq1" || phase === "duelq2") {
+        if (O.duel) { var turnB = botById(phase === "duelq1" ? O.duel.challenger : O.duel.opponent); if (turnB) botDelay(function () { botAnswerDuel(turnB.id); }, 1500, 5000); }
+      }
+    }
+    /* ⏱️ بوتات دقيقة الجنون: المحرك بيدعمها نضيف — كل بوت بيجري في أسئلته لوحده بحلقة مؤقّتات خاصة بيه
+       وبيسلم إجاباته على hostMadnessAnswer بنفس صيغة رسايل الضيوف */
+    function startBotsMadness() {
+      if (!O || !O.isHost || !O.mad) return;
+      botsInRoom().forEach(function (pl) { botMadnessStep(pl.id, 700 + Math.random() * 1400); });
+    }
+    function botMadnessStep(pid, delay) {
+      setTimeout(function () {
+        if (!O || !O.isHost || O.phase !== "madness" || !O.mad) return;
+        var pl = botById(pid); if (!pl || O.mad.done[pid]) return;
+        var idx = O.mad.idx[pid], q = O.questions[idx];
+        if (!q) return;
+        hostMadnessAnswer({ id: pid, qIndex: idx, choice: Math.random() < (pl.botSkill || 0.55) ? q.correct : botWrongIdx(q) });
+        if (O && O.phase === "madness" && O.mad && !O.mad.done[pid]) botMadnessStep(pid, 900 + Math.random() * 1900);
+      }, delay);
+    }
     /* ==================== ⏱️ دقيقة الجنون (أونلاين): ٦٠ ثانية وكل لاعب بيجري في أسئلته لوحده من غير انتظار حد ==================== */
     function hostMadnessStart() {
       O.madLock = null;
@@ -6039,6 +6171,7 @@
       broadcastState(); hostRender();
       clearTimeout(O.qTimer);
       O.qTimer = setTimeout(function () { hostMadnessFinish(); }, 60500);
+      startBotsMadness(); /* 🤖 بوتات الأوضة بيجروا في أسئلة الجنون زي أي لاعب */
       toast("⏱️ بدأت دقيقة الجنون — جاوب على قد ما تقدر في ٦٠ ثانية!");
     }
     function hostMadnessAnswer(msg) {
@@ -6076,6 +6209,7 @@
     function hostStartGame() {
       if (!O || !O.isHost || O.players.length < 2) return;
       countPlayStart();
+      stopBotsLobby(); /* الماتش بدأ — مفيش بوتات جديدة تدخل */
       stopAnnouncer(); /* الماتش بدأ — الأوضة بتتشال من إعلانات البحث العام (الدخول المتأخر بالكود لسه شغال) */
       O.players.forEach(function (pl) { pl.score = 0; pl.combo = 0; pl.team = null; pl.eliminated = false; pl.elimWarned = false; pl.stats = newStats(); });
       O.players.forEach(function (pl) { spInit(pl); pl.luckCount = 0; pl.shield = false; pl.betAmt = 0; pl.betSettled = false; });
@@ -6152,6 +6286,7 @@
       broadcastState(); hostRender();
       clearTimeout(O.qTimer);
       O.qTimer = setTimeout(onTimeout, durMs + 400);
+      scheduleBots(); /* 🤖 جدولة ردود بوتات الأوضة على المرحلة الجديدة */
     }
     /* 🎲 مرحلة رهان السؤال الأخير (أونلاين): الفئة بتتعلن، وكل لاعب يختار نسبة رهانه من موبايله */
     function hostBetPhase() {
@@ -6970,6 +7105,7 @@
     function disconnectOnline() {
       if (!O) return;
       stopAnnouncer();
+      stopBotsLobby(); /* 🤖 مؤقّت دخول البوتات بيقف مع قفل الأوضة */
       cancelMatchmaking(true);
       try { pub("bye", { id: O.myId }); } catch (e) {}
       clearInterval(O.stateTimer); if (O.pingTimer) { clearInterval(O.pingTimer); O.pingTimer = null; } if (O.connUiTimer) { clearInterval(O.connUiTimer); O.connUiTimer = null; } clearTimeout(O.qTimer); if (O.joinDeadline) { clearTimeout(O.joinDeadline); O.joinDeadline = null; } stopTimerUI(); hideInput(); hideGuesses();
