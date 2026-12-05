@@ -5795,7 +5795,7 @@
           social += '<button type="button" class="kick-btn report-btn" data-report-player="' + esc(pl.id) + '" title="إبلاغ المالك عن سلوك اللاعب ده">إبلاغ ⚠️</button>';
         }
         var offTag = on ? "" : '<span class="off-tag">فاصل 📴</span>';
-        var botTag = (pl.isBot || pl.bot) ? '<span class="tag">بوت 🤖</span>' : "";
+        var botTag = ""; /* سيف طلب إن البوتات تبان لاعبين عاديين — مفيش أي وسم «بوت» بيظهر */
         return "<li" + (on ? "" : ' class="is-off"') + "><span class=\"dot " + (on ? "on" : "off") + "\" title=\"" + (on ? "متصل" : "غير متصل") + "\"></span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === O.myId ? " (أنت)" : "") + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small></span>" + tb + (pl.id === hostId ? '<span class="tag">المضيف</span>' : "") + botTag + offTag + kb + social + "</li>";
       }).join("");
       renderInviteCard();
@@ -6059,10 +6059,10 @@
       if (!O || O.phase !== "lobby") return;
       var used = {};
       O.players.forEach(function (pl) { used[pl.name] = 1; });
-      var free = BOT_NAMES.filter(function (n) { return !used["🤖 " + n]; });
+      var free = BOT_NAMES.filter(function (n) { return !used[n]; });
       if (!free.length) return;
       /* مهارة كل بوت ثابتة له طول الماتش: بيجاوب صح ٤٨٪–٦٢٪ من الأسئلة — قريبة من botAcc المحلي ومتفاوتة بين البوتات */
-      var bot = { id: "bot" + uid() + uid(), name: "🤖 " + free[Math.floor(Math.random() * free.length)], avatar: randomCharConfig(), score: 0, combo: 0, team: null, eliminated: false, elimWarned: false, stats: newStats(), isBot: true, botSkill: 0.48 + Math.random() * 0.14 };
+      var bot = { id: "bot" + uid() + uid(), name: free[Math.floor(Math.random() * free.length)], avatar: randomCharConfig(), score: 0, combo: 0, team: null, eliminated: false, elimWarned: false, stats: newStats(), isBot: true, botSkill: 0.48 + Math.random() * 0.14 }; /* الاسم من غير أي سابقة 🤖 — بيبان لاعب عادي */
       O.players.push(bot);
       toast("انضم " + bot.name + " للأوضة");
       renderLobbyPlayers(); broadcastState();
