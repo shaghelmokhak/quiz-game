@@ -758,6 +758,7 @@
           <div class="hs-item"><b id="home-qcount">١٠,٠٠٠</b><span>سؤال في البنك</span></div>
           <div class="hs-item"><b>٣٣</b><span>تصنيف وفئة</span></div>
           <div class="hs-item"><b id="home-online">—</b><span id="home-online-label">لاعبون متصلون</span></div>
+          <div class="hs-item"><b id="home-matches">—</b><span>ماتش اتلعب</span></div>
         </div>
 
         <div class="hero-actions">
@@ -1127,6 +1128,8 @@
             <div style="height:14px"></div>
             <button id="btn-fb-dash" class="btn amber" type="button">📊 لوحة المالك</button>
             <div id="fb-dash-panel" class="hidden">
+              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">📈 عدّاد اللعب والزيارات</h3>
+              <div id="fb-dash-stats"><p class="hint" style="margin:0">جارٍ التحميل…</p></div>
               <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">أكتر أسئلة الناس بتغلط فيها</h3>
               <div id="fb-dash-wrong"><p class="hint" style="margin:0">لسه مفيش بيانات…</p></div>
               <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">أسوأ أسئلة بالتقييم</h3>
@@ -3714,6 +3717,7 @@
       show("screen-results");
     }
     function startLocal(players, mode, presetQuestions, blinkInfo) {
+      countPlayStart();
       readSettings();
       if (!presetQuestions && SET.mode === "madness") { startMadnessLocal(players, mode); return; } /* ⏱️ دقيقة الجنون ليها محرك محلي خاص */
       var st = { mode: SET.mode, cats: SET.cats.slice(), totalQ: SET.totalQ, qTime: SET.qTime, teams: SET.teams, botDiff: SET.botDiff, vote: SET.vote, league: SET.league, diffLevel: SET.diffLevel };
@@ -4756,6 +4760,7 @@
       readSettings();
       var qs = buildMilQuestions();
       if (qs.length < 15) { toast("مش لاقيين أسئلة كفاية لوضع المليون دلوقتي"); return; }
+      countPlayStart();
       M = { idx: 0, correct: 0, questions: qs, busy: false, done: false, walkedAway: false, timer: null, deadline: 0, dur: 30000,
             player: { id: "me", name: myName(), avatar: myAvatar(), score: 0, combo: 0, team: null, isBot: false, eliminated: false, elimWarned: false, stats: newStats() },
             used: { fifty: false, audience: false, phone: false } };
@@ -6070,6 +6075,7 @@
     }
     function hostStartGame() {
       if (!O || !O.isHost || O.players.length < 2) return;
+      countPlayStart();
       stopAnnouncer(); /* الماتش بدأ — الأوضة بتتشال من إعلانات البحث العام (الدخول المتأخر بالكود لسه شغال) */
       O.players.forEach(function (pl) { pl.score = 0; pl.combo = 0; pl.team = null; pl.eliminated = false; pl.elimWarned = false; pl.stats = newStats(); });
       O.players.forEach(function (pl) { spInit(pl); pl.luckCount = 0; pl.shield = false; pl.betAmt = 0; pl.betSettled = false; });
@@ -8553,6 +8559,23 @@
         } catch (e) { finish(false); }
       };
 
+      /* ================= عدّاد اللعب والزيارات (خدمة Abacus المجانية) ================= */
+      var STATS_API = "https://abacus.jasoncameron.dev", STATS_NS = "shaghelmokhak-game";
+      function statHit(key) { try { fetch(STATS_API + "/hit/" + STATS_NS + "/" + key).catch(function () {}); } catch (e) {} }
+      function statGet(key, cb) { try { fetch(STATS_API + "/get/" + STATS_NS + "/" + key).then(function (r) { return r.json(); }).then(function (d) { if (d && typeof d.value === "number") cb(d.value); }).catch(function () {}); } catch (e) {} }
+      function countPlayStart() { statHit("matches"); }
+      function statNum(n) { try { return fbAr(n); } catch (e) { return String(n); } }
+      function fbLoadPlayStats() {
+        var el = $("fb-dash-stats"); if (!el) return;
+        var v = null, m = null;
+        function render() { if (v === null || m === null) return; el.innerHTML = '<div class="dash-item"><div class="dmeta" style="font-size:15px">👀 زيارات اللعبة: <b>' + statNum(v) + '</b> &nbsp;•&nbsp; 🎮 ماتشات اتلعبت: <b>' + statNum(m) + '</b></div><div class="dmeta">العدّاد بدأ ٦ ديسمبر ٢٠٢٦ — اللعب اللي قبله مش متسجل.</div></div>'; }
+        statGet("visits", function (x) { v = x; render(); });
+        statGet("matches", function (x) { m = x; render(); });
+      }
+      /* زيارة واحدة لكل جلسة متصفح + عرض عدد الماتشات في شريط الرئيسية */
+      try { if (!sessionStorage.getItem("sm-counted")) { sessionStorage.setItem("sm-counted", "1"); statHit("visits"); } } catch (e) {}
+      statGet("matches", function (n) { var h = $("home-matches"); if (h) h.textContent = statNum(n); });
+
       /* ================= الميزة ب+ج: لوحة المالك ومراجعة الاقتراحات ================= */
       var FB_SUBS = {}, FB_QMAP = null;
       function fbQMap() {
@@ -8585,6 +8608,7 @@
         if (rEl) rEl.innerHTML = '<p class="hint" style="margin:0">جارٍ التحميل…</p>';
         if (sEl) sEl.innerHTML = '<p class="hint" style="margin:0">جارٍ التحميل…</p>';
         FB_QMAP = null;
+        fbLoadPlayStats();
         try {
           fbDb.collection("qstats").get().then(function (snap) {
             var rows = [];
