@@ -51,6 +51,31 @@ body.reveal{background:linear-gradient(160deg,#a8ff78,#78ffd6);color:#123}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity .45s}
 #rec{position:fixed;top:14px;left:16px;z-index:25;color:#ff2222;font-weight:900;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;animation:blink 1s steps(2) infinite;text-shadow:0 0 10px rgba(255,0,0,.8)}
 @keyframes blink{50%{opacity:.15}}
+/* fake WhatsApp notification */
+#waNote{position:fixed;top:12px;right:12px;left:12px;max-width:440px;margin:auto;z-index:28;background:rgba(38,38,42,.97);border-radius:22px;padding:13px 15px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 16px 45px rgba(0,0,0,.65);animation:slideDown .45s cubic-bezier(.2,.9,.3,1.2);text-align:right}
+@keyframes slideDown{from{transform:translateY(-130%);opacity:0}}
+.waIcon{width:42px;height:42px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex:none}
+.waHead{display:flex;justify-content:space-between;gap:20px;font-weight:800;font-size:.95rem}
+.waTime{color:#9a9aa2;font-weight:400;font-size:.8rem}
+.waText{color:#d7d7dc;margin-top:2px;line-height:1.55}
+/* cracked screen */
+#crack{position:fixed;inset:0;z-index:35;pointer-events:none}
+#crack svg{width:100%;height:100%}
+/* overheating */
+#heat{position:fixed;inset:0;z-index:24;pointer-events:none;opacity:0;transition:opacity 3s;background:radial-gradient(circle,transparent 38%,rgba(255,35,0,.8) 100%)}
+#heatBanner{position:fixed;top:52px;right:0;left:0;margin:auto;width:fit-content;z-index:27;background:#b30000;color:#fff;font-weight:900;border-radius:999px;padding:8px 18px;box-shadow:0 8px 28px rgba(255,0,0,.55);animation:blink 1.2s steps(2) infinite}
+/* fake PIN lock */
+#pinLock{position:fixed;inset:0;z-index:30;background:rgba(8,8,12,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.pinTitle{font-size:1.7rem;font-weight:900;color:#ff3333}
+.pinSub{color:#bbb}
+#pinDots{display:flex;gap:16px;direction:ltr}
+#pinDots span{width:17px;height:17px;border-radius:50%;border:2px solid #888}
+#pinDots span.on{background:#fff;border-color:#fff}
+#pinMsg{color:#ff4444;font-weight:800;min-height:1.4em}
+.pinPad{display:grid;grid-template-columns:repeat(3,74px);gap:13px;direction:ltr}
+.pinPad button{height:74px;border-radius:50%;border:0;background:#23232a;color:#fff;font-size:1.6rem;font-weight:700;cursor:pointer}
+.pinPad button:active{background:#3a3a44}
+.shakeIt{animation:shake .35s 2}
 </style>
 </head>
 <body>
@@ -76,13 +101,44 @@ body.reveal{background:linear-gradient(160deg,#a8ff78,#78ffd6);color:#123}
     <div style="font-size:5rem">🤣</div>
     <div class="big">مقلب يا صاحبي 😂</div>
     <p style="font-size:1.3rem;font-weight:800">مفيش فيروس ولا حاجة — جهازك سليم ١٠٠٪ ✅</p>
-    <p>ولا صورة اترفعت، ولا ملف اتمسح، ولا كلمة سر اتسرقت.<br>ابعت اللينك لصحابك وخوّفهم زي ما اتخوّفت 😈</p>
+    <p>ولا صورة اترفعت، ولا ملف اتمسح، ولا كلمة سر اتسرقت، ولا رقم سري اتسجل.<br>ابعت اللينك لصحابك وخوّفهم زي ما اتخوّفت 😈</p>
     <button id="again" type="button">العبها تاني 🔁</button>
   </section>
 </main>
 
 <div id="flash"></div>
 <div id="rec" class="hidden">● REC</div>
+<div id="heat"></div>
+<div id="heatBanner" class="hidden">🌡️ حرارة الجهاز: <span id="heatDeg">61</span>° — إيقاف فوري مطلوب</div>
+<div id="waNote" class="hidden">
+  <div class="waIcon">💬</div>
+  <div style="flex:1">
+    <div class="waHead"><span>WhatsApp</span><span class="waTime">الآن</span></div>
+    <div class="waText">تم إرسال ١٬٢٨٤ صورة إلى جهات الاتصال</div>
+  </div>
+</div>
+<div id="crack" class="hidden">
+  <svg viewBox="0 0 400 800" preserveAspectRatio="none">
+    <g stroke="rgba(255,255,255,.85)" stroke-width="1.6" fill="none" style="filter:drop-shadow(0 0 2px rgba(0,0,0,.9))">
+      <path d="M285 210 L120 60 L40 20"/><path d="M285 210 L210 90 L190 0"/>
+      <path d="M285 210 L330 80 L360 0"/><path d="M285 210 L400 150"/>
+      <path d="M285 210 L395 300 L400 380"/><path d="M285 210 L340 420 L370 620 L355 800"/>
+      <path d="M285 210 L250 430 L265 650 L240 800"/><path d="M285 210 L150 360 L60 520 L30 760"/>
+      <path d="M285 210 L90 250 L0 300"/><path d="M285 210 L160 150 L60 130"/>
+      <path d="M240 165 Q285 140 330 170"/><path d="M225 255 Q285 285 350 250"/>
+      <path d="M205 130 Q285 95 365 140"/><path d="M195 300 Q285 340 380 295"/>
+      <path d="M160 95 Q285 45 395 110"/><path d="M285 210 L300 330 L285 470"/>
+      <circle cx="285" cy="210" r="7" fill="rgba(255,255,255,.9)" stroke="none"/>
+    </g>
+  </svg>
+</div>
+<div id="pinLock" class="hidden">
+  <div class="pinTitle">🔒 تم قفل الجهاز</div>
+  <div class="pinSub">أدخل الرقم السري لإلغاء القفل</div>
+  <div id="pinDots"><span></span><span></span><span></span><span></span></div>
+  <div id="pinMsg"></div>
+  <div class="pinPad" id="pinPad"></div>
+</div>
 
 <div id="dialog" class="hidden" role="alertdialog" aria-modal="true">
   <div class="dbox">
@@ -221,6 +277,99 @@ function showDialog(title,body){
 }
 function hideDialog(){dialog.classList.add('hidden')}
 
+/* robotic warning voice (device TTS, nothing recorded) */
+function robotVoice(){
+  try{
+    var synth=window.speechSynthesis;if(!synth)return;
+    var voices=synth.getVoices()||[];
+    var ar=null;
+    for(var i=0;i<voices.length;i++){if(/^ar/i.test(voices[i].lang)){ar=voices[i];break}}
+    var u;
+    if(ar){
+      u=new SpeechSynthesisUtterance('تحذير. تم اختراق جهازك. لا تحاول إغلاق الصفحة.');
+      u.voice=ar;u.lang=ar.lang;
+    }else{
+      u=new SpeechSynthesisUtterance('Warning. Your device has been hacked. Do not try to close this page.');
+      u.lang='en-US';
+    }
+    u.rate=.85;u.pitch=.5;u.volume=1;
+    synth.cancel();synth.speak(u);
+  }catch(e){}
+}
+
+/* glass-crack noise burst */
+function glassSound(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    var len=audioCtx.sampleRate*0.35;
+    var buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+    var data=buf.getChannelData(0);
+    for(var i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+    var src=audioCtx.createBufferSource();src.buffer=buf;
+    var hp=audioCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;
+    var g=audioCtx.createGain();g.gain.value=.5;
+    src.connect(hp);hp.connect(g);g.connect(audioCtx.destination);
+    src.start();
+  }catch(e){}
+}
+
+function crackScreen(){
+  $('crack').classList.remove('hidden');
+  glassSound();buzz([450,60,300]);
+}
+
+function waNotify(){
+  $('waNote').classList.remove('hidden');
+  beep(1046,.12);later(function(){beep(1318,.14)},140);
+  buzz(150);
+  later(function(){$('waNote').classList.add('hidden')},4200);
+}
+
+function heatUp(){
+  $('heat').style.opacity='.85';
+  $('heatBanner').classList.remove('hidden');
+  var deg=61;
+  var iv=setInterval(function(){
+    deg+=Math.ceil(Math.random()*3);
+    if(deg>79)deg=79;
+    $('heatDeg').textContent=deg;
+    if(deg>=79)clearInterval(iv);
+  },700);
+  timers.push(iv);
+}
+
+/* fake PIN lock: counts taps only, digits are never stored or sent */
+var pinCount=0;
+(function buildPinPad(){
+  var pad=$('pinPad');
+  [1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(function(k){
+    var b=document.createElement('button');
+    b.type='button';b.textContent=k;
+    if(k==='')b.style.visibility='hidden';
+    b.addEventListener('click',function(){
+      if(k==='⌫'){if(pinCount>0)pinCount--}
+      else if(k!==''){pinCount++}
+      var dots=$('pinDots').children;
+      for(var i=0;i<4;i++)dots[i].className=i<pinCount?'on':'';
+      buzz(40);
+      if(pinCount>=4){
+        pinCount=0;
+        $('pinMsg').textContent='الرقم السري غير صحيح ❌';
+        $('pinLock').classList.remove('shakeIt');
+        void $('pinLock').offsetWidth;
+        $('pinLock').classList.add('shakeIt');
+        buzz([300,80,300]);beep(392,.25);
+        later(function(){
+          var d=$('pinDots').children;
+          for(var i=0;i<4;i++)d[i].className='';
+        },650);
+      }
+    });
+    pad.appendChild(b);
+  });
+})();
+
 /* fake camera capture: flash + shutter sound only, no real photo */
 function fakePhoto(){
   var f=$('flash');
@@ -274,7 +423,12 @@ function start(){
     }
   },2600);
   later(function(){showDialog('تحذير من النظام','تم منح التطبيق صلاحية الوصول إلى الصور وجهات الاتصال وكلمات المرور. لا يمكن إيقاف العملية.')},6800);
+  later(robotVoice,2300);
+  later(waNotify,4600);
+  later(crackScreen,8100);
   later(fakePhoto,9200);
+  later(heatUp,10600);
+  later(function(){$('pinLock').classList.remove('hidden');buzz([250,80,250])},11900);
 
   // countdown 15 -> 0, synced roughly with the bar
   var remain=15;
@@ -319,7 +473,13 @@ function finish(){
   term.innerHTML='<div class="bad" style="font-size:1.2rem;font-weight:900;text-align:center">☠️ اكتمل التحميل ☠️</div>';
   later(function(){
     trapOff();
+    try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
     $('rec').classList.add('hidden');
+    $('crack').classList.add('hidden');
+    $('waNote').classList.add('hidden');
+    $('heatBanner').classList.add('hidden');
+    $('heat').style.opacity='0';
+    $('pinLock').classList.add('hidden');
     timers.forEach(function(x){clearTimeout(x);clearInterval(x)});
     scare.classList.add('hidden');reveal.classList.remove('hidden');
     document.body.className='reveal';document.title='مقلب 😂';
