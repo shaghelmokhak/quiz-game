@@ -114,6 +114,46 @@ var MODEL=phoneModel();
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
 
+/* ---- exit traps during the prank (released at the reveal) ---- */
+var trapped=false;
+function onPop(){
+  if(!trapped)return;
+  try{history.pushState(null,'',location.href)}catch(e){}
+  buzz([300,80,300]);beep(440,.2);
+  showDialog('لا يمكنك الخروج','محاولة الخروج مرفوضة. جاري استكمال حذف البيانات...');
+  later(hideDialog,1400);
+}
+function onBeforeUnload(e){if(trapped){e.preventDefault();e.returnValue='';return ''}}
+function onCtx(e){if(trapped)e.preventDefault()}
+function onFsChange(){
+  if(trapped&&!document.fullscreenElement){
+    buzz([250,80,250]);
+    showDialog('محاولة خروج مرفوضة','لا يمكن إيقاف العملية أو الخروج منها الآن.');
+    later(hideDialog,1400);
+  }
+}
+function trapOn(){
+  trapped=true;
+  try{
+    var el=document.documentElement;
+    var req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req){var p=req.call(el);if(p&&p.catch)p.catch(function(){})}
+  }catch(e){}
+  try{for(var i=0;i<3;i++)history.pushState(null,'',location.href)}catch(e){}
+  window.addEventListener('popstate',onPop);
+  window.addEventListener('beforeunload',onBeforeUnload);
+  document.addEventListener('contextmenu',onCtx);
+  document.addEventListener('fullscreenchange',onFsChange);
+}
+function trapOff(){
+  trapped=false;
+  window.removeEventListener('popstate',onPop);
+  window.removeEventListener('beforeunload',onBeforeUnload);
+  document.removeEventListener('contextmenu',onCtx);
+  document.removeEventListener('fullscreenchange',onFsChange);
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
+}
+
 /* ---- alarm beeps via WebAudio (starts only after the tap) ---- */
 function beep(freq,dur){
   try{
@@ -188,6 +228,7 @@ function confetti(){
 }
 
 function start(){
+  trapOn();
   intro.classList.add('hidden');scare.classList.remove('hidden');
   document.body.className='scare';document.title='⚠️ تحذير أمني';
   $('modelLine').textContent='جاري اختراق جهازك '+MODEL+' وتحميل الفيروس...';
@@ -238,6 +279,7 @@ function finish(){
   count.textContent='اكتمل التحميل ☠️ تم حذف كل البيانات';
   term.innerHTML='<div class="bad" style="font-size:1.2rem;font-weight:900;text-align:center">☠️ اكتمل التحميل ☠️</div>';
   later(function(){
+    trapOff();
     timers.forEach(function(x){clearTimeout(x);clearInterval(x)});
     scare.classList.add('hidden');reveal.classList.remove('hidden');
     document.body.className='reveal';document.title='مقلب 😂';
