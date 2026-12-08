@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>فيديو ليك 🎁</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif}
+body{background:#0f0f12;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:18px;overflow-x:hidden}
+.card{width:100%;max-width:470px;text-align:center;position:relative}
+/* innocent video teaser */
+.thumb{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(140deg,#3a1c71,#d76d77 55%,#ffaf7b);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 45px rgba(0,0,0,.55)}
+.thumb:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 45%)}
+.play{width:84px;height:84px;border-radius:50%;background:rgba(255,0,0,.92);display:flex;align-items:center;justify-content:center;font-size:2rem;padding-right:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pulse 1.5s infinite;position:relative}
+@keyframes pulse{50%{transform:scale(1.09)}}
+.dur{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.75);padding:3px 9px;border-radius:6px;font-size:.85rem;direction:ltr}
+h1{font-size:1.55rem;margin:18px 0 6px}
+.sub{color:#aaa;margin:0 0 20px}
+#startBtn{font-size:1.35rem;font-weight:800;padding:16px 42px;border:0;border-radius:999px;background:#ff0033;color:#fff;box-shadow:0 10px 28px rgba(255,0,51,.45);cursor:pointer}
+/* scare */
+body.scare{background:#030303}
+body.scare .card{border:4px solid #ff1a1a;border-radius:16px;padding:20px 14px;animation:flash .5s steps(2) infinite,glitch 2.7s infinite;box-shadow:0 0 50px rgba(255,0,0,.55)}
+@keyframes flash{50%{border-color:#4d0000}}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(3px,-2px) skewX(2deg)}95%{transform:translate(-4px,2px)}97%{transform:translate(2px,1px) skewX(-3deg)}}
+.skull{font-size:3.8rem;animation:shake .35s infinite}
+@keyframes shake{25%{transform:translate(2px,0) rotate(2deg)}75%{transform:translate(-2px,0) rotate(-2deg)}}
+.warn{color:#ff2222;font-size:1.55rem;font-weight:900;text-shadow:0 0 16px rgba(255,0,0,.9);margin:.25em 0}
+#modelLine{color:#ffcc00;font-weight:800;font-size:1.05rem;line-height:1.7}
+.barWrap{background:#181818;border:2px solid #ff2222;border-radius:999px;height:32px;overflow:hidden;margin:16px 0 7px;direction:ltr}
+#bar{height:100%;width:0;background:repeating-linear-gradient(45deg,#ff1a1a 0 16px,#7a0000 16px 32px);transition:width .3s}
+.meta{display:flex;justify-content:space-between;direction:ltr;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ff5555;font-weight:800}
+#count{color:#fff;background:#b30000;border-radius:9px;padding:8px;margin:12px 0;font-size:1.12rem;font-weight:900}
+#term{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.83rem;line-height:1.65;background:#000;border:1px solid #234d23;border-radius:10px;padding:11px;height:228px;overflow:hidden;color:#33ff66;margin-top:12px;word-break:break-all}
+#term .bad{color:#ff4444}#term .yel{color:#ffcc00}
+/* fake Android dialog */
+#dialog{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:20;padding:22px}
+.dbox{background:#2b2b2e;color:#f2f2f2;border-radius:28px;max-width:360px;width:100%;padding:24px 22px 16px;text-align:right;box-shadow:0 24px 70px #000;font-family:Roboto,system-ui,sans-serif}
+.dbox .dicon{font-size:1.7rem}
+.dbox h2{font-size:1.25rem;margin:8px 0}
+.dbox p{color:#cfcfcf;line-height:1.75;margin:0}
+.dbtns{display:flex;justify-content:flex-start;gap:8px;margin-top:20px;direction:ltr}
+.dbtns button{background:none;border:0;color:#8ab4f8;font-size:1rem;font-weight:700;padding:10px 14px;cursor:pointer}
+.hidden{display:none!important}
+body.reveal{background:linear-gradient(160deg,#a8ff78,#78ffd6);color:#123}
+.big{font-size:2.15rem;font-weight:900;line-height:1.5}
+#again{margin-top:20px;font-size:1.05rem;font-weight:800;padding:13px 32px;border:0;border-radius:999px;background:#17202a;color:#fff}
+.confetti{position:fixed;top:-10vh;font-size:1.8rem;animation:fall linear forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<main class="card">
+  <section id="intro">
+    <div class="thumb"><div class="play">▶</div><span class="dur">0:47</span></div>
+    <h1>شوف الفيديو ده 😂</h1>
+    <p class="sub">اتبعتلك مخصوص… دوس تشغيل</p>
+    <button id="startBtn" type="button">▶ تشغيل الفيديو</button>
+  </section>
+
+  <section id="scare" class="hidden">
+    <div class="skull">☠️</div>
+    <div class="warn">⚠️ تحذير أمني خطير ⚠️</div>
+    <div id="modelLine"></div>
+    <div class="barWrap"><div id="bar"></div></div>
+    <div class="meta"><span id="pct">0%</span><span id="size">0.0 / 84.6 MB</span><span id="speed">0 KB/s</span></div>
+    <div id="count">سيتم حذف كل البيانات خلال 00:15</div>
+    <div id="term"></div>
+  </section>
+
+  <section id="reveal" class="hidden">
+    <div style="font-size:5rem">🤣</div>
+    <div class="big">مقلب يا صاحبي 😂</div>
+    <p style="font-size:1.3rem;font-weight:800">مفيش فيروس ولا حاجة — جهازك سليم ١٠٠٪ ✅</p>
+    <p>ولا صورة اترفعت، ولا ملف اتمسح، ولا كلمة سر اتسرقت.<br>ابعت اللينك لصحابك وخوّفهم زي ما اتخوّفت 😈</p>
+    <button id="again" type="button">العبها تاني 🔁</button>
+  </section>
+</main>
+
+<div id="dialog" class="hidden" role="alertdialog" aria-modal="true">
+  <div class="dbox">
+    <div class="dicon">🛡️</div>
+    <h2 id="dTitle">تم اكتشاف تهديد</h2>
+    <p id="dBody"></p>
+    <div class="dbtns">
+      <button id="dCancel" type="button">إلغاء</button>
+      <button id="dOk" type="button">موافق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var intro=$('intro'),scare=$('scare'),reveal=$('reveal'),bar=$('bar'),pct=$('pct'),
+    sizeEl=$('size'),speedEl=$('speed'),term=$('term'),count=$('count'),
+    dialog=$('dialog'),dBody=$('dBody'),dTitle=$('dTitle');
+var TOTAL=84.6, timers=[], audioCtx=null, alarmTimer=null;
+
+/* ---- detect phone model from userAgent (display only, nothing sent anywhere) ---- */
+function phoneModel(){
+  var ua=navigator.userAgent||'';
+  var m=ua.match(/;\s*([^;)]+?)\s+Build\//) || ua.match(/\(([^;)]+);/);
+  var model=m?m[1].trim():'';
+  model=model.replace(/^(Linux|Android[^;]*)$/i,'').trim();
+  if(/iPhone/i.test(ua)) model='iPhone';
+  else if(/iPad/i.test(ua)) model='iPad';
+  if(!model||model.length>34) model='جهازك';
+  return model;
+}
+var MODEL=phoneModel();
+
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+
+/* ---- alarm beeps via WebAudio (starts only after the tap) ---- */
+function beep(freq,dur){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='square';o.frequency.value=freq;
+    g.gain.setValueAtTime(0.045,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function alarm(){
+  var hi=true;
+  beep(880,.16);
+  alarmTimer=setInterval(function(){beep(hi?620:880,.16);hi=!hi},620);
+}
+function stopAlarm(){if(alarmTimer){clearInterval(alarmTimer);alarmTimer=null}}
+
+var paths=[
+ ['> connecting to remote server... 185.220.••.••',''],
+ ['> target device: '+MODEL,'yel'],
+ ['> جاري اختراق '+MODEL+' ...','yel'],
+ ['> bypassing Play Protect... OK','bad'],
+ ['> downloading payload: virus.apk (84.6 MB)',''],
+ ['> deleting /storage/emulated/0/DCIM/Camera/IMG_4821.jpg','bad'],
+ ['> uploading WhatsApp Images (1,284 files)...',''],
+ ['> deleting /storage/emulated/0/WhatsApp/Media/VID_0093.mp4','bad'],
+ ['> copying Contacts (342 contacts)... done',''],
+ ['> stealing saved passwords... 27 found','bad'],
+ ['> encrypting /storage/emulated/0/Documents/...',''],
+ ['> رفع الصور الخاصة إلى السيرفر...','yel'],
+ ['> activating front camera...','bad'],
+ ['> deleting /storage/emulated/0/Download/...','bad'],
+ ['> لا تحاول إغلاق الصفحة!','yel'],
+ ['> wiping internal storage...','bad'],
+ ['> finalizing infection...','']
+];
+var li=0;
+function addLine(){
+  if(li>=paths.length)return;
+  var d=document.createElement('div');
+  if(paths[li][1])d.className=paths[li][1];
+  d.textContent=paths[li][0];li++;
+  term.appendChild(d);term.scrollTop=term.scrollHeight;
+}
+
+function showDialog(title,body){
+  dTitle.textContent=title;dBody.textContent=body;
+  dialog.classList.remove('hidden');buzz([250,90,250]);beep(520,.2);
+}
+function hideDialog(){dialog.classList.add('hidden')}
+$('dOk').addEventListener('click',hideDialog);
+$('dCancel').addEventListener('click',function(){
+  dBody.textContent='لا يمكن إلغاء العملية الآن. جاري استكمال حذف البيانات...';
+  buzz([350,80,350]);beep(440,.25);
+  later(hideDialog,1300);
+});
+
+function confetti(){
+  var em=['🎉','🎊','😂','🤣','✨','🎈'];
+  for(var i=0;i<45;i++){
+    var s=document.createElement('span');s.className='confetti';
+    s.textContent=em[Math.floor(Math.random()*em.length)];
+    s.style.left=(Math.random()*100)+'vw';
+    s.style.animationDuration=(2.2+Math.random()*2.2)+'s';
+    s.style.animationDelay=(Math.random()*.9)+'s';
+    document.body.appendChild(s);
+    (function(el){setTimeout(function(){el.remove()},5400)})(s);
+  }
+}
+
+function start(){
+  intro.classList.add('hidden');scare.classList.remove('hidden');
+  document.body.className='scare';document.title='⚠️ تحذير أمني';
+  $('modelLine').textContent='جاري اختراق جهازك '+MODEL+' وتحميل الفيروس...';
+  buzz([200,80,200,80,450]);alarm();
+
+  later(function(){showDialog('تم اكتشاف تهديد','اكتشف نظام الحماية برنامجًا ضارًا على جهاز '+MODEL+'. جاري تحميل الفيروس وحذف البيانات الشخصية.')},1400);
+  later(function(){showDialog('تحذير من النظام','تم منح التطبيق صلاحية الوصول إلى الصور وجهات الاتصال وكلمات المرور. لا يمكن إيقاف العملية.')},6800);
+
+  // countdown 15 -> 0, synced roughly with the bar
+  var remain=15;
+  count.textContent='سيتم حذف كل البيانات خلال 00:15';
+  var cd=setInterval(function(){
+    remain--;
+    if(remain<0){clearInterval(cd);return}
+    count.textContent='سيتم حذف كل البيانات خلال 00:'+(remain<10?'0':'')+remain;
+    if(remain<=3)buzz(180);
+  },1000);
+  timers.push(cd);
+
+  // progress with pauses/jumps, sticks at 99
+  var steps=[[4,600],[11,800],[19,700],[28,900],[37,750],[46,850],[55,700],[64,900],[73,750],[82,800],[89,700],[95,800],[99,900],[99,1700],[100,600]];
+  var t=300;
+  steps.forEach(function(st){
+    t+=st[1];
+    later(function(){
+      bar.style.width=st[0]+'%';
+      pct.textContent=st[0]+'%';
+      sizeEl.textContent=(TOTAL*st[0]/100).toFixed(1)+' / '+TOTAL.toFixed(1)+' MB';
+      speedEl.textContent=(st[0]>=100?0:Math.round(240+Math.random()*2600))+' KB/s';
+      addLine();
+      if(st[0]===99)buzz([300,100,300]);
+      if(st[0]===100)finish();
+    },t);
+  });
+  // fluctuating speed readout between steps
+  var sp=setInterval(function(){
+    if(pct.textContent!=='100%')speedEl.textContent=Math.round(180+Math.random()*3200)+' KB/s';
+  },450);
+  timers.push(sp);
+  // extra terminal lines
+  var lt=500;
+  for(var k=0;k<paths.length;k++){lt+=720;later(addLine,lt)}
+}
+
+function finish(){
+  stopAlarm();buzz([500,120,500]);hideDialog();
+  speedEl.textContent='0 KB/s';
+  count.textContent='اكتمل التحميل ☠️ تم حذف كل البيانات';
+  term.innerHTML='<div class="bad" style="font-size:1.2rem;font-weight:900;text-align:center">☠️ اكتمل التحميل ☠️</div>';
+  later(function(){
+    timers.forEach(function(x){clearTimeout(x);clearInterval(x)});
+    scare.classList.add('hidden');reveal.classList.remove('hidden');
+    document.body.className='reveal';document.title='مقلب 😂';
+    buzz(80);confetti();
+  },1700);
+}
+
+$('startBtn').addEventListener('click',start);
+$('again').addEventListener('click',function(){location.reload()});
+})();
+</script>
+</body>
+</html>
