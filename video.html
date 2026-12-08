@@ -76,14 +76,28 @@ body.reveal{background:linear-gradient(160deg,#a8ff78,#78ffd6);color:#123}
 .pinPad button{height:74px;border-radius:50%;border:0;background:#23232a;color:#fff;font-size:1.6rem;font-weight:700;cursor:pointer}
 .pinPad button:active{background:#3a3a44}
 .shakeIt{animation:shake .35s 2}
+/* fake status bar (replaces the real one hidden by fullscreen) */
+#statusBar{position:fixed;top:0;right:0;left:0;z-index:26;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-size:.92rem;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);direction:ltr;pointer-events:none}
+#statusBar .icons{letter-spacing:2px;font-size:.85rem}
+/* fake video playing phase */
+.thumb.playing{animation:vidPan 5s linear forwards}
+@keyframes vidPan{from{filter:hue-rotate(0deg) brightness(1)}to{filter:hue-rotate(45deg) brightness(1.18)}}
+#vidBarWrap{position:absolute;bottom:0;right:0;left:0;height:5px;background:rgba(255,255,255,.35);direction:ltr}
+#vidBar{height:100%;width:0;background:#ff0033}
+#spinner{width:64px;height:64px;border-radius:50%;border:6px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;position:relative}
+@keyframes spin{to{transform:rotate(360deg)}}
+#shareBtn{margin-top:14px;margin-right:10px;font-size:1.05rem;font-weight:800;padding:13px 32px;border:0;border-radius:999px;background:#0a7d3b;color:#fff}
+@media (prefers-reduced-motion: reduce){
+  .play,.skull,body.scare .card,#rec,#heatBanner,.thumb.playing{animation:none!important}
+}
 </style>
 </head>
 <body>
 <main class="card">
   <section id="intro">
-    <div class="thumb"><div class="play">▶</div><span class="dur">0:47</span></div>
+    <div class="thumb" id="thumb"><div class="play" id="playIcon">▶</div><div id="spinner" class="hidden"></div><span class="dur" id="dur">0:47</span><div id="vidBarWrap" class="hidden"><div id="vidBar"></div></div></div>
     <h1>شوف الفيديو ده 😂</h1>
-    <p class="sub">اتبعتلك مخصوص… دوس تشغيل</p>
+    <p class="sub" id="introSub">اتبعتلك مخصوص… دوس تشغيل</p>
     <button id="startBtn" type="button">▶ تشغيل الفيديو</button>
   </section>
 
@@ -103,8 +117,11 @@ body.reveal{background:linear-gradient(160deg,#a8ff78,#78ffd6);color:#123}
     <p style="font-size:1.3rem;font-weight:800">مفيش فيروس ولا حاجة — جهازك سليم ١٠٠٪ ✅</p>
     <p>ولا صورة اترفعت، ولا ملف اتمسح، ولا كلمة سر اتسرقت، ولا رقم سري اتسجل.<br>ابعت اللينك لصحابك وخوّفهم زي ما اتخوّفت 😈</p>
     <button id="again" type="button">العبها تاني 🔁</button>
+    <button id="shareBtn" type="button">شارك المقلب 📤</button>
   </section>
 </main>
+
+<div id="statusBar" class="hidden"><span id="clock">--:--</span><span class="icons">📶 📡 <span id="battIcon">🔋</span></span></div>
 
 <div id="flash"></div>
 <div id="rec" class="hidden">● REC</div>
@@ -206,7 +223,16 @@ function trapOn(){
   try{
     var el=document.documentElement;
     var req=el.requestFullscreen||el.webkitRequestFullscreen;
-    if(req){var p=req.call(el);if(p&&p.catch)p.catch(function(){})}
+    if(req){
+      var p=req.call(el);
+      var lock=function(){try{
+        if(screen.orientation&&screen.orientation.lock){
+          var lp=screen.orientation.lock('portrait');
+          if(lp&&lp.catch)lp.catch(function(){});
+        }
+      }catch(e){}};
+      if(p&&p.then)p.then(lock).catch(function(){});else lock();
+    }
   }catch(e){}
   try{for(var i=0;i<3;i++)history.pushState(null,'',location.href)}catch(e){}
   window.addEventListener('popstate',onPop);
@@ -370,17 +396,17 @@ var pinCount=0;
   });
 })();
 
-/* fake camera capture: flash + shutter sound only, no real photo */
+/* fake camera capture: ONE flash pulse only, no real photo, respects reduced-motion */
+var REDUCED=false;
+try{REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 function fakePhoto(){
-  var f=$('flash');
-  f.style.transition='none';f.style.opacity='1';
-  beep(1500,.05);later(function(){beep(1100,.05)},90);
-  buzz(120);
-  later(function(){f.style.transition='opacity .5s';f.style.opacity='0'},70);
-  later(function(){
+  if(!REDUCED){
+    var f=$('flash');
     f.style.transition='none';f.style.opacity='1';
-    later(function(){f.style.transition='opacity .5s';f.style.opacity='0'},70);
-  },420);
+    beep(1500,.05);later(function(){beep(1100,.05)},90);
+    buzz(120);
+    later(function(){f.style.transition='opacity .5s';f.style.opacity='0'},90);
+  }
   later(function(){
     showDialog('تم التقاط صورة 📸','تم التقاط صورة من الكاميرا الأمامية لجهاز '+MODEL+' ورفعها إلى السيرفر.');
     later(hideDialog,1900);
@@ -406,8 +432,53 @@ function confetti(){
   }
 }
 
+function initAudio(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+  }catch(e){}
+}
+
+function tickClock(){
+  var d=new Date();
+  var h=d.getHours(),m=d.getMinutes();
+  $('clock').textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  if(BATTERY)$('battIcon').textContent='🔋 '+BATTERY;
+}
+
 function start(){
   trapOn();
+  initAudio(); /* unlock sound inside the tap gesture */
+  /* iOS dialogs: reverse button order */
+  if(/iPhone|iPad/i.test(navigator.userAgent)){
+    document.querySelector('.dbtns').style.flexDirection='row-reverse';
+  }
+  /* fake status bar with real clock */
+  $('statusBar').classList.remove('hidden');
+  tickClock();
+  var ck=setInterval(tickClock,1000);timers.push(ck);
+
+  /* 5s of innocent "video" before the scare */
+  $('startBtn').classList.add('hidden');
+  $('introSub').textContent='جاري التشغيل...';
+  $('thumb').classList.add('playing');
+  $('playIcon').classList.add('hidden');
+  $('vidBarWrap').classList.remove('hidden');
+  var vb=$('vidBar');
+  vb.style.transition='width 5s linear';
+  requestAnimationFrame(function(){vb.style.width='11%'});
+  var sec=0;
+  var vt=setInterval(function(){
+    sec++;
+    $('dur').textContent='0:0'+sec+' / 0:47';
+    if(sec>=5)clearInterval(vt);
+  },1000);
+  timers.push(vt);
+  later(function(){$('spinner').classList.remove('hidden')},4200);
+  later(beginScare,5000);
+}
+
+function beginScare(){
   intro.classList.add('hidden');scare.classList.remove('hidden');
   document.body.className='scare';document.title='⚠️ تحذير أمني';
   $('modelLine').textContent='جاري اختراق جهازك '+MODEL+' وتحميل الفيروس...';
@@ -421,6 +492,9 @@ function start(){
       d.textContent='> battery level: '+BATTERY+' — disabling power saving...';
       term.appendChild(d);term.scrollTop=term.scrollHeight;
     }
+    var s=document.createElement('div');
+    s.textContent='> screen: '+screen.width+'x'+screen.height+' — mirroring display...';
+    term.appendChild(s);term.scrollTop=term.scrollHeight;
   },2600);
   later(function(){showDialog('تحذير من النظام','تم منح التطبيق صلاحية الوصول إلى الصور وجهات الاتصال وكلمات المرور. لا يمكن إيقاف العملية.')},6800);
   later(robotVoice,2300);
@@ -480,6 +554,7 @@ function finish(){
     $('heatBanner').classList.add('hidden');
     $('heat').style.opacity='0';
     $('pinLock').classList.add('hidden');
+    $('statusBar').classList.add('hidden');
     timers.forEach(function(x){clearTimeout(x);clearInterval(x)});
     scare.classList.add('hidden');reveal.classList.remove('hidden');
     document.body.className='reveal';document.title='مقلب 😂';
@@ -489,6 +564,16 @@ function finish(){
 
 $('startBtn').addEventListener('click',start);
 $('again').addEventListener('click',function(){location.reload()});
+$('shareBtn').addEventListener('click',function(){
+  var url='https://is.gd/shofelfideo';
+  if(navigator.share){
+    navigator.share({title:'فيديو ليك 🎁',text:'شوف الفيديو ده 😂',url:url}).catch(function(){});
+  }else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){
+      $('shareBtn').textContent='اتنسخ اللينك ✅';
+    }).catch(function(){});
+  }
+});
 })();
 </script>
 </body>
