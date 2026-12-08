@@ -47,6 +47,10 @@ body.reveal{background:linear-gradient(160deg,#a8ff78,#78ffd6);color:#123}
 #again{margin-top:20px;font-size:1.05rem;font-weight:800;padding:13px 32px;border:0;border-radius:999px;background:#17202a;color:#fff}
 .confetti{position:fixed;top:-10vh;font-size:1.8rem;animation:fall linear forwards;pointer-events:none;z-index:9}
 @keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+/* fake camera flash + REC indicator */
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity .45s}
+#rec{position:fixed;top:14px;left:16px;z-index:25;color:#ff2222;font-weight:900;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;animation:blink 1s steps(2) infinite;text-shadow:0 0 10px rgba(255,0,0,.8)}
+@keyframes blink{50%{opacity:.15}}
 </style>
 </head>
 <body>
@@ -76,6 +80,9 @@ body.reveal{background:linear-gradient(160deg,#a8ff78,#78ffd6);color:#123}
     <button id="again" type="button">العبها تاني 🔁</button>
   </section>
 </main>
+
+<div id="flash"></div>
+<div id="rec" class="hidden">● REC</div>
 
 <div id="dialog" class="hidden" role="alertdialog" aria-modal="true">
   <div class="dbox">
@@ -110,6 +117,12 @@ function phoneModel(){
   return model;
 }
 var MODEL=phoneModel();
+var BATTERY='';
+try{
+  if(navigator.getBattery)navigator.getBattery().then(function(b){
+    BATTERY=Math.round(b.level*100)+'%';
+  }).catch(function(){});
+}catch(e){}
 
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
@@ -207,6 +220,23 @@ function showDialog(title,body){
   dialog.classList.remove('hidden');buzz([250,90,250]);beep(520,.2);
 }
 function hideDialog(){dialog.classList.add('hidden')}
+
+/* fake camera capture: flash + shutter sound only, no real photo */
+function fakePhoto(){
+  var f=$('flash');
+  f.style.transition='none';f.style.opacity='1';
+  beep(1500,.05);later(function(){beep(1100,.05)},90);
+  buzz(120);
+  later(function(){f.style.transition='opacity .5s';f.style.opacity='0'},70);
+  later(function(){
+    f.style.transition='none';f.style.opacity='1';
+    later(function(){f.style.transition='opacity .5s';f.style.opacity='0'},70);
+  },420);
+  later(function(){
+    showDialog('تم التقاط صورة 📸','تم التقاط صورة من الكاميرا الأمامية لجهاز '+MODEL+' ورفعها إلى السيرفر.');
+    later(hideDialog,1900);
+  },650);
+}
 $('dOk').addEventListener('click',hideDialog);
 $('dCancel').addEventListener('click',function(){
   dBody.textContent='لا يمكن إلغاء العملية الآن. جاري استكمال حذف البيانات...';
@@ -232,10 +262,19 @@ function start(){
   intro.classList.add('hidden');scare.classList.remove('hidden');
   document.body.className='scare';document.title='⚠️ تحذير أمني';
   $('modelLine').textContent='جاري اختراق جهازك '+MODEL+' وتحميل الفيروس...';
+  $('rec').classList.remove('hidden');
   buzz([200,80,200,80,450]);alarm();
 
   later(function(){showDialog('تم اكتشاف تهديد','اكتشف نظام الحماية برنامجًا ضارًا على جهاز '+MODEL+'. جاري تحميل الفيروس وحذف البيانات الشخصية.')},1400);
+  later(function(){
+    if(BATTERY){
+      var d=document.createElement('div');d.className='yel';
+      d.textContent='> battery level: '+BATTERY+' — disabling power saving...';
+      term.appendChild(d);term.scrollTop=term.scrollHeight;
+    }
+  },2600);
   later(function(){showDialog('تحذير من النظام','تم منح التطبيق صلاحية الوصول إلى الصور وجهات الاتصال وكلمات المرور. لا يمكن إيقاف العملية.')},6800);
+  later(fakePhoto,9200);
 
   // countdown 15 -> 0, synced roughly with the bar
   var remain=15;
@@ -280,6 +319,7 @@ function finish(){
   term.innerHTML='<div class="bad" style="font-size:1.2rem;font-weight:900;text-align:center">☠️ اكتمل التحميل ☠️</div>';
   later(function(){
     trapOff();
+    $('rec').classList.add('hidden');
     timers.forEach(function(x){clearTimeout(x);clearInterval(x)});
     scare.classList.add('hidden');reveal.classList.remove('hidden');
     document.body.className='reveal';document.title='مقلب 😂';
